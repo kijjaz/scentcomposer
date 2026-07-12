@@ -1,5 +1,4 @@
 # ChihuahuaScript Reference Manual
-
 Welcome to **ChihuahuaScript**, a domain-specific programming language designed for algorithmic fragrance creation, structural templates, and creative workshop collaboration. 
 
 ChihuahuaScript models perfume formulas not merely as flat lists, but as **nested structures** with **algebraic relationships**, **abstract placeholders**, and **dilution-aware safety compliance**.
@@ -9,10 +8,11 @@ ChihuahuaScript models perfume formulas not merely as flat lists, but as **neste
 ## 1. Core Philosophy
 
 1. **Self-Documentation**: Formulas should convey their creative intent. Docstrings capture the "olfactory vibe" directly alongside the ingredients.
-2. **Concept Abstraction**: Design the structural "skeleton" of a fragrance using abstract ideas (e.g., *CrispCitrus*, *VelvetAmber*) before deciding on concrete raw materials.
+2. **Concept Abstraction**: Design the structural "skeleton" of a fragrance using abstract ideas (e.g., *WoodNote*) before deciding on concrete raw materials.
 3. **Template Reuse**: Build base accords once, and reuse them across different formulas.
-4. **Dynamic Adaptability**: Express ingredient amounts as mathematical relationships to others (e.g. "make Linalool 30% of Bergamot") so adjustments scale automatically.
-5. **Dilution-Aware Compliance**: Declare safety and IFRA limits directly inside your bases. The compiler automatically resolves diluted raw materials to their active scent components during safety audits to prevent security gaps.
+4. **Dynamic Adaptability**: Express ingredient amounts as mathematical relationships to others (e.g. `Bergamot * 0.75`) so adjustments scale automatically.
+5. **Dilution-Aware Compliance**: Declare safety and ratio limits directly inside your bases. The compiler automatically resolves diluted raw materials to their active scent components during safety audits to prevent security gaps.
+6. **Weight-Only Enforcement**: To ensure physical reproducibility, all quantities are strictly tracked as mass weights. Volumetric descriptors (e.g. milliliters, drops) are rejected by the compiler.
 
 ---
 
@@ -21,8 +21,8 @@ ChihuahuaScript models perfume formulas not merely as flat lists, but as **neste
 ### Global Constants
 Declare variables globally to tune ratios or concentration factors across multiple blocks.
 ```javascript
-const RoseToCitrusRatio = 0.5;
-const GlobalOakmossLimit = 0.15%;
+const CitrusTotal = 80;
+const RoseRatio = 0.75;
 ```
 
 ### JSDoc Docstrings
@@ -42,41 +42,35 @@ base VelvetRose { ... }
 ### Abstract Concepts (`concept`)
 A `concept` is a structural placeholder that represents a vague idea or accord filter. It specifies an optional `default` raw material or sub-base, and an optional `strength` modifier to scale olfactory impact:
 ```javascript
-concept CleanWoodyVibe {
-  default: Iso E Super
-  strength: 150% // Scales the material's impact down by requiring 150% weight (or vice versa)
+concept WoodNote {
+  default: Sandalwood Essential Oil from PerfumersWorld
+  strength: 100%
 }
 ```
 
 ### Bases (`base`)
 Bases are reusable sub-formulas, accords, or sub-compounds. They contain lines of ingredients, safety limits, and sub-bases.
 ```javascript
-base CitrusTop {
-  Bergamot : 60 : Fraterworks
-  Lemon : 30 : Fraterworks
-  Linalool : 10 : AromaMore
+base FreshCitrus {
+  Bergamot Essential Oil from PerfumersWorld : 75
+  Lemon Essential Oil from PerfumersWorld : 25
   
   // Safety checks applied locally when this base is evaluated
-  limit Lemon <= 15%
+  limit Lemon Essential Oil from PerfumersWorld <= 15%
 }
 ```
 
 ### Formulas (`formula`)
 Formulas are the final compositions. They define target batch weights and bind abstract concepts to concrete raw materials or bases.
 ```javascript
-formula FreshRoseChypre {
+formula ColoniaRosada {
   target: 10g // Scaled output batch size
   
-  CitrusTop : 120
-  VelvetRose : CitrusTop * RoseToCitrusRatio
-  CleanWoodyVibe : 50                  // Concept placeholder
-  Oakmoss : 10
+  bind WoodNote = Sandalwood Essential Oil from PerfumersWorld @ 150%
   
-  // Dynamically map the concept to a concrete ingredient
-  bind CleanWoodyVibe = Iso E Super
-  
-  // Audits consolidated Oakmoss percentage in the final blend
-  limit Oakmoss <= GlobalOakmossLimit
+  FreshCitrus : 80
+  VelvetRose : 15
+  WoodNote : 5
 }
 ```
 
@@ -90,9 +84,9 @@ The colon `:` is the **preferred primary separator** for specifying ingredient d
 
 *Example:*
 ```javascript
-Verdox : 60 : PerfumersWorld
+Bergamot Essential Oil from PerfumersWorld : 60
 ```
-*Note: The pipe symbol (`|`) is fully backward-compatible with legacy scripts (e.g. `Verdox | 60 | PerfumersWorld`).*
+*Note: The pipe symbol (`|`) is fully backward-compatible with legacy scripts (e.g. `Bergamot Essential Oil | 60 | PerfumersWorld`).*
 
 ### Dynamic Concept Bindings
 Concepts can be bound to single materials or **multi-ingredient blends with ratios**:
@@ -101,7 +95,7 @@ bind WoodyVibe = PEA : 80, Geraniol : 20
 ```
 You can also append an inline strength override using `@` notation:
 ```javascript
-bind NormalFloral = Geraniol @ 50% // Makes Geraniol twice as weak, scaling the physical amount added
+bind WoodNote = Sandalwood Essential Oil from PerfumersWorld @ 150%
 ```
 
 ### Expression Types
@@ -117,80 +111,277 @@ ChihuahuaScript supports five types of `AmountExpressions`:
 
 ---
 
-## 4. Mathematics of the Unrolling & Dilution Engine
+## 4. Central Progression Case Study: Colonia Rosada
 
-When the compiler resolves a formula, it executes the following processing phases:
+To illustrate the features of ChihuahuaScript, we will build a classic citrus-rose-wood cologne named **Colonia Rosada**. We will progressively expand this formula's code to leverage the compiler's advanced features.
 
-```mermaid
-graph TD
-    A[Raw ChihuahuaScript] --> B[AST Parser: parseScentScript]
-    B --> C[Phase 1: Local ratio resolution]
-    C --> D[Phase 2: Recursive unrolling & binds]
-    D --> E[Phase 3: Active oil extraction & DPG carrier separation]
-    E --> F[Phase 4: Safety & ratio limit audits]
-    F --> G[Physical Compounding Sheet & Scaled Target Output]
+### Step 1: The Linear Formula
+We start with a flat, linear formulation. The amounts are declared in simple parts (relative weights). The compiler unrolls these parts to sum to the specified target weight of $10\text{g}$.
+
+```javascript
+/**
+ * Colonia Rosada - Step 1
+ * A simple citrus-rose cologne with a sandalwood base.
+ */
+formula ColoniaRosada {
+  target: 10g
+  
+  // Top notes
+  Bergamot Essential Oil from PerfumersWorld : 60
+  Lemon Essential Oil from PerfumersWorld : 20
+  
+  // Heart notes
+  Rose de Mai Absolute from PerfumersWorld : 15
+  
+  // Base notes
+  Sandalwood Essential Oil from PerfumersWorld : 5
+}
 ```
 
-### Weight-Only Enforcement Rule
-ScentComposer enforces a weight-only compounding workflow. All formula targets, base part calculations, and raw material quantities must be specified as pure weights (using `g` or `grams` units for targets, and dimensionless parts/percentages internally). **Volume units (such as milliliters/ml or drops/drops) are strictly forbidden** by the compiler to maintain absolute density-invariant compliance. If any volume units are written, the compiler emits a validation warning:
-`Validation warning: In block "AccordName", ingredient "MaterialName" uses a volume unit "X". Please use numeric weights.`
+Upon compilation, the total parts sum to $100$ ($60 + 20 + 15 + 5$). The physical weights scale as:
+- **Bergamot**: $\frac{60}{100} \times 10\text{g} = 6.00\text{g}$
+- **Lemon**: $\frac{20}{100} \times 10\text{g} = 2.00\text{g}$
+- **Rose**: $\frac{15}{100} \times 10\text{g} = 1.50\text{g}$
+- **Sandalwood**: $\frac{5}{100} \times 10\text{g} = 0.50\text{g}$
+
+### Step 2: Introducing Global Constants
+To adjust the citrus balance or rose proportions easily, we declare global constants. ChihuahuaScript supports algebraic calculations using constants.
+
+```javascript
+const CitrusTotal = 80;
+const RoseRatio = 0.75; // 75% of the heart/base remainder
+
+formula ColoniaRosada {
+  target: 10g
+  
+  // Top notes scale relative to CitrusTotal
+  Bergamot Essential Oil from PerfumersWorld : CitrusTotal * 0.75
+  Lemon Essential Oil from PerfumersWorld : CitrusTotal * 0.25
+  
+  // Heart notes scale relative to RoseRatio
+  Rose de Mai Absolute from PerfumersWorld : (100 - CitrusTotal) * RoseRatio
+  
+  // Base notes take the rest
+  Sandalwood Essential Oil from PerfumersWorld : (100 - CitrusTotal) * (1 - RoseRatio)
+}
+```
+
+### Step 3: Extracting Reusable Bases
+To reuse the citrus and rose accords in other projects, we encapsulate them into separate `base` blocks. The main formula now references these bases.
+
+```javascript
+base FreshCitrus {
+  Bergamot Essential Oil from PerfumersWorld : 75
+  Lemon Essential Oil from PerfumersWorld : 25
+}
+
+base VelvetRose {
+  Rose de Mai Absolute from PerfumersWorld : 80
+  Phenyl Ethyl Alcohol (PEA) from PerfumersWorld : 20
+}
+
+formula ColoniaRosada {
+  target: 10g
+  
+  FreshCitrus : 80
+  VelvetRose : 15
+  Sandalwood Essential Oil from PerfumersWorld : 5
+}
+```
+
+### Step 4: Abstracting wood Notes with Concepts
+We want the wood note in our base to remain abstract so that a perfumer can bind different materials (e.g., Sandalwood Essential Oil, Patchouli, or Cedarwood) depending on the variant. We declare a `concept` and place it in the formula.
+
+```javascript
+concept WoodNote {
+  default: Sandalwood Essential Oil from PerfumersWorld
+  strength: 100%
+}
+
+base FreshCitrus {
+  Bergamot Essential Oil from PerfumersWorld : 75
+  Lemon Essential Oil from PerfumersWorld : 25
+}
+
+base VelvetRose {
+  Rose de Mai Absolute from PerfumersWorld : 80
+  Phenyl Ethyl Alcohol (PEA) from PerfumersWorld : 20
+}
+
+formula ColoniaRosada {
+  target: 10g
+  
+  FreshCitrus : 80
+  VelvetRose : 15
+  WoodNote : 5
+}
+```
+Because we did not write a bind rule in the formula, the compiler automatically falls back to unrolling the `WoodNote` concept using its default material: `Sandalwood Essential Oil from PerfumersWorld`.
+
+### Step 5: Dynamic Concept Bindings & Strength Scaling
+Now we bind the concept to a specific material and override its odor strength to $150\%$. The compiler divides the physical weight allocated to the note by $1.5$ to account for its higher olfactory strength, scaling down the actual weight while maintaining the relative olfactory impact.
+
+```javascript
+concept WoodNote {
+  default: Sandalwood Essential Oil from PerfumersWorld
+  strength: 100%
+}
+
+base FreshCitrus {
+  Bergamot Essential Oil from PerfumersWorld : 75
+  Lemon Essential Oil from PerfumersWorld : 25
+}
+
+base VelvetRose {
+  Rose de Mai Absolute from PerfumersWorld : 80
+  Phenyl Ethyl Alcohol (PEA) from PerfumersWorld : 20
+}
+
+formula ColoniaRosada {
+  target: 10g
+  
+  // Bind WoodNote to Sandalwood Essential Oil at 150% strength
+  bind WoodNote = Sandalwood Essential Oil from PerfumersWorld @ 150%
+  
+  FreshCitrus : 80
+  VelvetRose : 15
+  WoodNote : 5
+}
+```
+
+### Step 6: Dilutions & Active Solvent Carrier Tracking
+Pure Rose de Mai Absolute is extremely expensive. We decide to compound using a pre-diluted material from our database: `Rose de Mai Absolute 10% in DPG from PerfumersWorld`. The compiler automatically scales the active component and separates the carrier solvent weight.
+
+```javascript
+base VelvetRose {
+  // Use pre-diluted rose
+  Rose de Mai Absolute 10% in DPG from PerfumersWorld : 80
+  Phenyl Ethyl Alcohol (PEA) from PerfumersWorld : 20
+}
+```
+
+When unrolling `VelvetRose` (allocated a physical weight of $1.5\text{g}$), the $1.2\text{g}$ fraction allocated to the Rose dilution resolves as:
+- **Active Rose de Mai Absolute Scent Weight**: $1.2\text{g} \times 0.10 = 0.12\text{g}$
+- **Solvent Carrier Weight (DPG)**: $1.2\text{g} \times 0.90 = 1.08\text{g}$
+
+The compounding sheet lists `Rose de Mai Absolute 10% in DPG from PerfumersWorld : 1.20g` so the technician knows what to weigh, but safety limits evaluate the active $0.12\text{g}$ contribution.
+
+### Step 7: Safety & Ratio Limits
+To prevent skin sensitization, we set regulatory safety checks for Rose de Mai Absolute. We also define a ratio limit to ensure our top notes are always in balance.
+
+```javascript
+formula ColoniaRosada {
+  target: 10g
+  
+  bind WoodNote = Sandalwood Essential Oil from PerfumersWorld @ 150%
+  
+  // Safety Limit: Active Rose de Mai Absolute must not exceed 1.5% of total formula weight
+  limit Rose de Mai Absolute from PerfumersWorld <= 1.5%
+  
+  // Structural Ratio Limit: Citrus must be between 4 and 6 times the Rose base weight
+  limit ratio FreshCitrus : VelvetRose <= 5.5
+  
+  FreshCitrus : 80
+  VelvetRose : 15
+  WoodNote : 5
+}
+```
+
+### Step 8: Olfactory Relationships
+To document the structural roles of our raw materials, we declare relationships using the `relation` keyword. This constructs the fragrance architecture dependency map.
+
+```javascript
+base FreshCitrus {
+  Bergamot Essential Oil from PerfumersWorld : 75
+  Lemon Essential Oil from PerfumersWorld : 25
+  
+  // Bergamot acts as a modifier to Lemon
+  relation Bergamot Essential Oil from PerfumersWorld -> Lemon Essential Oil from PerfumersWorld : Modifier
+}
+```
+
+### Step 9: Modular Imports
+Finally, we separate our library into different files. We import our citrus base from an external shared project called `SummerAccords`.
+
+```javascript
+import { FreshCitrus } from "SummerAccords";
+
+formula ColoniaRosada {
+  target: 10g
+  
+  bind WoodNote = Sandalwood Essential Oil from PerfumersWorld @ 150%
+  
+  limit Rose de Mai Absolute from PerfumersWorld <= 1.5%
+  limit ratio FreshCitrus : VelvetRose <= 5.5
+  
+  FreshCitrus : 80
+  VelvetRose : 15
+  WoodNote : 5
+}
+```
+
+---
+
+## 5. The Unrolling Mathematics (Compiler Mechanics)
+
+The compiler resolves the formula block via a 4-phase unrolling pipeline:
 
 ### Phase 1: Local Part Solving
-For a single block, the relative weights (parts) are evaluated using a **topological algebra solver**:
-1. All global constants are loaded into the evaluation context.
-2. Direct numbers and percentages are resolved first.
-3. Relations are resolved iteratively. If an expression references other ingredients, it waits until those dependencies resolve into numerical values, then evaluates the mathematical expression.
-4. Total parts $T$ is solved to satisfy all percentage coefficients:
-   $$T = \frac{\sum C_i}{1 - \sum P_i}$$
-5. Once $T$ is computed, the absolute parts for each line are resolved: $V_i = C_i + P_i \times T$.
+Within a single block, the relative weights (parts) are evaluated using a topological solver. All global constants are loaded into the evaluation context. Total parts $T$ is solved to satisfy all percentage coefficients:
+$$T = \frac{\sum C_i}{1 - \sum P_i}$$
+Where $C_i$ represents constant values, and $P_i$ represents percentage coefficients. The absolute parts for each line are resolved: $V_i = C_i + P_i \times T$.
 
-### Phase 2: Recursive Unrolling
-Starting from the main formula with a physical `target` (e.g. `10g`):
-1. The physical weight of each line $i$ is scaled relative to the total block parts.
-2. If the line is a **Concept**, the compiler checks the formula's `bind` list. If bound to a target, it unrolls that target; otherwise, it falls back to the concept's `default` value.
-3. If it is a **Base**, the compiler recursively unrolls the base, scaling its internal elements to sum up to exactly the scaled weight.
-4. **Supplier-Aware Materialization**: When unrolling raw materials, the compiler matches both the ingredient name and the selected supplier (e.g. *PerfumersWorld* or *Fraterworks*) in the database, ensuring that notes, CAS numbers, and exact pricing/costing are derived from the correct supplier's datasheet.
-5. **Recursion Safeguard Limit**: To allow creative self-referencing, the compiler unrolls recursive loops down to a maximum of **5 levels** or until the physical weight falls below **`0.001g`**, preventing infinite compile loops.
+### Phase 2: Recursive Unrolling & Safeties
+Starting from the main formula with a target weight $W$, the compiler recursively enters nested sub-bases, scaling internal parts to sum to the allocated physical weight.
+To prevent infinite loops from circular references, the unroller implements two safeguards:
+1. **Maximum Depth Limit**: The unrolling recursion is capped at a maximum of **5 levels**.
+2. **Physical Weight Cutoff**: Unrolling stops if the allocated physical weight drops below **`0.001g`**.
+If a recursion cutoff is triggered, a compilation warning is logged, notifying the designer of the truncated path.
 
-### Phase 3: Dilution Resolution & Consolidation
-When raw materials are unrolled, the compiler queries their dilution properties from the database:
-- If a raw material is marked as a dilution (e.g., `Oakmoss 10% in DPG` where `isDilution: true`, `activePercent: 0.1`, `activeMaterial: "Oakmoss"`, `solvent: "DPG"`):
-  1. **Physical Compounding Sheet**: Remains listed under the physical dilution name (`Oakmoss 10% in DPG`) so the perfumer knows exactly what to weigh in the lab.
-  2. **Active Scent Oil**: Its active fraction ($10\%$ of weight) is added to the active weight total of `Oakmoss`.
-  3. **Solvent Carrier**: Its remaining fraction ($90\%$ of weight) is added to the solvent carrier weight total of `DPG`.
-- If a material is not a dilution, its entire weight is added to the active weight of that material.
+### Phase 3: Active Scent Oil Resolution & Solvent Carrier Tracking
+For a given line representing raw material $M$ allocated a physical weight $W_{\text{phys}}$, the active scent weight and solvent carrier weights are calculated using the material's active percentage coefficient $A_m \in [0, 1]$ and carrier solvent name $S_m$:
+$$W_{\text{active}} = W_{\text{phys}} \times A_m$$
+$$W_{\text{solvent}} = W_{\text{phys}} \times (1 - A_m)$$
+The carrier solvent weight is automatically separate-tracked and accumulated under the matching solvent name $S_m$ (defaulting to `DPG` if unnamed). This ensures dilution-aware safety auditing is performed strictly on the active component sum:
+$$W_{\text{active\_total}}(C) = \sum_{i} W_{\text{phys}, i} \times A_{\text{matching}, i}$$
 
-### Phase 4: Dilution-Aware Safety Audit
-Rather than performing limit checks on the raw physical line names, **checks are run against the consolidated active component weights**:
-- If `limit Oakmoss <= 0.1%` is declared, the compiler sums the active weight fractions of Oakmoss from all dilutions (e.g. `Oakmoss 10%` and `Oakmoss 1%`) and evaluates the final percentage of the total formulation weight.
-- If the sum exceeds $0.1\%$, a **compliance alert** is logged.
-- Dilution-aware calculation also applies to ratio checks (e.g., `limit ratio Oakmoss : DPG <= 0.05` verifies active scent weight vs carriers).
+### Phase 4: Safety & Ratio Limits Validation
+Safety limits are checked against the total accumulated active scent oil weight ratio:
+$$\text{Active \% of Material } C = \frac{W_{\text{active\_total}}(C)}{W_{\text{target\_formula}}} \times 100$$
+If this exceeds the limit specified in a `limit` statement (e.g. `limit Rose de Mai Absolute from PerfumersWorld <= 1.5%`), a compiler warning is issued.
+
+Ratio limits validate the relative proportion between two nested bases or materials:
+$$\text{Ratio} = \frac{W_{\text{allocated}}(A)}{W_{\text{allocated}}(B)}$$
+This is validated against the operator constraint (e.g. `limit ratio FreshCitrus : VelvetRose <= 5.5`).
 
 ---
 
-## 5. Advanced IDE & UI Features
+## 6. Advanced Odor Strength Scaling & Stochastic Parameters
 
-### Finished Product Dilution Scaler
-The compounding sheet footer includes a dynamic dilution calculator:
-- Select a target concentration percentage (e.g., $15\%$ Eau de Parfum, $8\%$ Eau de Toilette).
-- The IDE calculates:
-  - **Target Finished Weight**: The total weight of the perfume bottle.
-  - **Alcohol (Ethanol) to Add**: The amount of alcohol required to dilute the raw batch to the target percentage.
-- *Safety Guard:* If the raw batch is already diluted below the target percentage (due to carriers present in the pre-diluted ingredients), a warning is displayed: `⚠️ Target concentration cannot be achieved.`
+### Odor Strength Math
+When a concept is bound with a strength override coefficient $S \in (0, \infty)$ (declared via the syntax `@ S%`):
+$$W_{\text{physical\_scaled}} = \frac{W_{\text{allocated\_vibe}}}{S / 100}$$
+The physical weight of the material in the compounding sheet is scaled down by the strength factor, ensuring that materials with high odor intensity do not physically overwhelm the formulation while maintaining their relative olfactory proportions.
 
-### Delayed Input Save Transactions
-To prevent constant compilation lags and save database write quotas during typing:
-- Values changed in the Visual Composer (names, weights, docstrings, limits) are buffered locally.
-- Changes are committed and synchronized to Firestore only when the user **presses Enter** or **leaves the input field** (`onBlur`).
-
-### Bracket Balance Monitor
-The IDE displays a real-time monitor of curly braces `{` and `}` in the header:
-- If braces are mismatched, a warning badge highlights the mismatch (e.g., `Unmatched braces (needs 1 more }`).
-- This helps you identify structural syntax errors immediately without having to run a compilation.
+### Stochastic Parameter Resolution
+To facilitate formula exploration, ChihuahuaScript supports stochastic random variables:
+- `random(min, max)`: Resolves to a uniform random parts value $P \in [\text{min}, \text{max}]$.
+- `random(min%, max%)`: Resolves to a uniform random percentage coefficient $P_{\%} \in [\text{min}\%, \text{max}\%]$.
+These are evaluated stochastically during Phase 1 (Local Part Solving) on every compiler run.
 
 ---
 
-## 6. Database Architecture & Relationship Schema (Nerd Mode)
+## 7. IDE Diagnostics & Usability Upgrades
+
+The ScentComposer IDE embeds several diagnostic assists to streamline compounding workflows:
+1. **Brace Balance Monitor**: A real-time matching indicator in the main header warns if curly braces `{` and `}` are mismatched (e.g., *Unmatched braces (needs 1 more }*).
+2. **Gutter Diagnostics**: Displays copper exclamation marks (`!`) directly in the editor sidebar margin for syntax errors, duplicated constants, or invalid volume constraints.
+3. **Click-to-Focus Warning Navigation**: Clicking any compile error or limit violation in the compiler console logs automatically scrolls to, focuses, and highlights the corresponding offending code line.
+4. **Density-Aware Volume Quick-Fix**: Converts volumetric descriptors (e.g. `5ml`) in-place to physical mass weights using density constants (e.g., Bergamot $\approx 0.89\text{g/mL}$, Lemon $\approx 0.85\text{g/mL}$) with one click.
+
+---
+
+## 8. Database Architecture & Relationship Schema (Nerd Mode)
 
 The following schema maps the relational hierarchy of **miniChihuahua Web** and the **ScentComposer IDE** data structures stored inside **Cloud Firestore**.
 
@@ -326,4 +517,32 @@ interface RawMaterial {
   activePercent?: number;   // Dilution multiplier (e.g., 0.1 for 10% dilutions)
   notes?: string;           // Odor descriptions, stability alerts
 }
+```
+
+---
+
+## Appendix: EBNF Grammar Reference
+
+The formal syntax of ChihuahuaScript is specified by the following Extended Backus-Naur Form (EBNF) grammar:
+
+```ebnf
+SourceFile       ::= ( ConstantDecl | ConceptDecl | BaseDecl | FormulaDecl | ImportDecl )*
+ConstantDecl     ::= 'const' Identifier '=' Expression ';'
+ConceptDecl      ::= 'concept' Identifier '{' 'default' ':' Identifier ( 'strength' ':' Percentage )? '}'
+BaseDecl         ::= 'base' Identifier '{' BaseLine* '}'
+FormulaDecl      ::= 'formula' Identifier '{' 'target' ':' Weight ( FormulaLine | BindDecl | LimitDecl )* '}'
+ImportDecl       ::= 'import' '{' IdentifierList '}' 'from' StringLiteral ';'
+
+BaseLine         ::= ( RawMaterialName | Identifier ) ':' Expression ( 'from' Identifier )?
+FormulaLine      ::= ( RawMaterialName | Identifier ) ':' Expression
+BindDecl         ::= 'bind' Identifier '=' ( RawMaterialName | Identifier ) ( '@' Percentage )?
+LimitDecl        ::= 'limit' ( RawMaterialName | Identifier | 'ratio' Identifier ':' Identifier ) ConstraintOperator Expression
+
+ConstraintOperator ::= '<=' | '>=' | '=='
+Weight           ::= Number ( 'g' | 'kg' )
+Percentage       ::= Number '%'
+Expression       ::= Term ( ( '+' | '-' ) Term )*
+Term             ::= Factor ( ( '*' | '/' ) Factor )*
+Factor           ::= Number | Identifier | '(' Expression ')' | RandomCall
+RandomCall       ::= 'random' '(' Number ',' Number ')' | 'random' '(' Percentage ',' Percentage ')'
 ```
