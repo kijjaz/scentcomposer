@@ -236,12 +236,13 @@ export function SimpleWorkspace({ rawMaterials }: SimpleWorkspaceProps) {
 
   const handleAddFormula = () => {
     const id = `node_f_${Date.now()}`;
+    const formulaCount = nodes.filter(n => n.type === 'formula').length;
     setNodes(prev => [...prev, {
       id,
       type: 'formula',
       name: `AccordFormula_${nodes.length + 1}`,
-      x: 350,
-      y: 200,
+      x: 450,
+      y: 150 + (formulaCount * 40) % 200,
       amountExpr: '100',
       targetWeight: 10,
       targetUnit: 'g'
@@ -250,24 +251,26 @@ export function SimpleWorkspace({ rawMaterials }: SimpleWorkspaceProps) {
 
   const handleAddBase = () => {
     const id = `node_b_${Date.now()}`;
+    const baseCount = nodes.filter(n => n.type === 'base').length;
     setNodes(prev => [...prev, {
       id,
       type: 'base',
       name: `AccBase_${nodes.length + 1}`,
       x: 200,
-      y: 150,
+      y: 150 + (baseCount * 45) % 200,
       amountExpr: '20'
     }]);
   };
 
   const handleAddConcept = () => {
     const id = `node_c_${Date.now()}`;
+    const conceptCount = nodes.filter(n => n.type === 'concept').length;
     setNodes(prev => [...prev, {
       id,
       type: 'concept',
       name: `NoteConcept_${nodes.length + 1}`,
       x: 100,
-      y: 100,
+      y: 100 + (conceptCount * 40) % 200,
       amountExpr: '10',
       defaultMaterial: 'Sandalwood Essential Oil from PerfumersWorld',
       strengthPercent: 100
@@ -276,12 +279,13 @@ export function SimpleWorkspace({ rawMaterials }: SimpleWorkspaceProps) {
 
   const handleAddRMNode = (rmName: string) => {
     const id = `node_rm_${Date.now()}`;
+    const rmCount = nodes.filter(n => n.type === 'rm').length;
     setNodes(prev => [...prev, {
       id,
       type: 'rm',
       name: rmName,
       x: 50,
-      y: 250,
+      y: 50 + (rmCount * 50) % 300,
       amountExpr: '10'
     }]);
   };
