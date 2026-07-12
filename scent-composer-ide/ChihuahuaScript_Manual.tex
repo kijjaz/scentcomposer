@@ -341,17 +341,87 @@ Within a single block, the relative weights (parts) are evaluated using a topolo
 \[ T = \frac{\sum C_i}{1 - \sum P_i} \]
 Where $C_i$ represents constant values, and $P_i$ represents percentage coefficients. The absolute parts for each line are resolved: $V_i = C_i + P_i \times T$.
 
-\subsection{Phase 2: Recursive Unrolling}
+\subsection{Phase 2: Recursive Unrolling \& Safeties}
 Starting from the main formula with a target weight $W$, the compiler recursively enters nested sub-bases, scaling internal parts to sum to the allocated physical weight.
-\begin{lstlisting}
-Warnings:
-- Recursion Safeguard Limit: If a base refers to itself or loops recursively, the compiler logs a "Recursion limit warning" and halts unrolling at 5 levels or when physical weight drops below 0.001g.
+To prevent infinite loops from circular references (e.g. Base A referencing Base B, which references Base A), the unroller implements two safeguards:
+\begin{enumerate}
+    \item \textbf{Maximum Depth Limit}: The unrolling recursion is capped at a maximum of $5$ levels.
+    \item \textbf{Physical Weight Cutoff}: Unrolling stops if the allocated physical weight drops below $0.001\text{g}$.
+\end{enumerate}
+If a recursion cutoff is triggered, a compilation warning is logged, notifying the designer of the truncated path.
+
+\subsection{Phase 3: Active Scent Oil Resolution \& Solvent Carrier Tracking}
+For a given line representing raw material $M$ allocated a physical weight $W_{\text{phys}}$, the active scent weight and solvent carrier weights are calculated using the material's active percentage coefficient $A_m \in [0, 1]$ and carrier solvent name $S_m$:
+\begin{align*}
+  W_{\text{active}} &= W_{\text{phys}} \times A_m \\
+  W_{\text{solvent}} &= W_{\text{phys}} \times (1 - A_m)
+\end{align*}
+The carrier solvent weight is automatically separate-tracked and accumulated under the matching solvent name $S_m$ (defaulting to \texttt{DPG} if unnamed). This ensures dilution-aware safety auditing is performed strictly on the active component sum:
+\[ W_{\text{active\_total}}(C) = \sum_{i} W_{\text{phys}, i} \times A_{\text{matching}, i} \]
+
+\subsection{Phase 4: Safety \& Ratio Limits Validation}
+Safety limits are checked against the total accumulated active scent oil weight ratio:
+\[ \text{Active \% of Material } C = \frac{W_{\text{active\_total}}(C)}{W_{\text{target\_formula}}} \times 100 \]
+If this exceeds the limit specified in a \texttt{limit} statement (e.g. \texttt{limit Rose de Mai Absolute from PerfumersWorld <= 1.5\%}), a compiler warning is issued.
+Ratio limits validate the relative proportion between two nested bases or materials:
+\[ \text{Ratio} = \frac{W_{\text{allocated}}(A)}{W_{\text{allocated}}(B)} \]
+This is validated against the operator constraint (e.g. \texttt{limit ratio FreshCitrus : VelvetRose <= 5.5}).
+
+---
+
+\section{Advanced Odor Strength Scaling \& Stochastic Parameters}
+
+\subsection{Odor Strength Math}
+When a concept is bound with a strength override coefficient $S \in (0, \infty)$ (declared via the syntax \texttt{@ S\%}):
+\[ W_{\text{physical\_scaled}} = \frac{W_{\text{allocated\_vibe}}}{S / 100} \]
+The physical weight of the material in the compounding sheet is scaled down by the strength factor, ensuring that materials with high odor intensity do not physically overwhelm the formulation while maintaining their relative olfactory proportions.
+
+\subsection{Stochastic Parameter Resolution}
+To facilitate formula exploration, ChihuahuaScript supports stochastic random variables:
+\begin{itemize}
+    \item \texttt{random(min, max)}: Resolves to a uniform random parts value $P \in [\text{min}, \text{max}]$.
+    \item \texttt{random(min\%, max\%)}: Resolves to a uniform random percentage coefficient $P_{\%} \in [\text{min}\%, \text{max}\%]$.
+\end{itemize}
+These are evaluated stochastically during Phase 1 (Local Part Solving) on every compiler run.
+
+---
+
+\section{IDE Diagnostics \& Usability Upgrades}
+
+The ScentComposer IDE embeds several diagnostic assists to streamline compounding workflows:
+\begin{enumerate}
+    \item \textbf{Brace Balance Monitor}: A real-time matching indicator in the main header warns if curly braces \texttt{\{} and \texttt{\}} are mismatched (e.g., \textit{Unmatched braces (needs 1 more \}}).
+    \item \textbf{Gutter Diagnostics}: Displays copper exclamation marks (\texttt{!}) directly in the editor sidebar margin for syntax errors, duplicated constants, or invalid volume constraints.
+    \item \textbf{Click-to-Focus Warning Navigation}: Clicking any compile error or limit violation in the compiler console logs automatically scrolls to, focuses, and highlights the corresponding offending code line.
+    \item \textbf{Density-Aware Volume Quick-Fix}: Converts volumetric descriptors (e.g. \texttt{5ml}) in-place to physical mass weights using density constants (e.g., Bergamot $\approx 0.89\text{g/mL}$, Lemon $\approx 0.85\text{g/mL}$) with one click.
+\end{enumerate}
+
+---
+
+\section{Appendix: EBNF Grammar Reference}
+
+The formal syntax of ChihuahuaScript is specified by the following Extended Backus-Naur Form (EBNF) grammar:
+
+\begin{lstlisting}[basicstyle=\tiny\ttfamily]
+SourceFile       ::= ( ConstantDecl | ConceptDecl | BaseDecl | FormulaDecl | ImportDecl )*
+ConstantDecl     ::= 'const' Identifier '=' Expression ';'
+ConceptDecl      ::= 'concept' Identifier '{' 'default' ':' Identifier ( 'strength' ':' Percentage )? '}'
+BaseDecl         ::= 'base' Identifier '{' BaseLine* '}'
+FormulaDecl      ::= 'formula' Identifier '{' 'target' ':' Weight ( FormulaLine | BindDecl | LimitDecl )* '}'
+ImportDecl       ::= 'import' '{' IdentifierList '}' 'from' StringLiteral ';'
+
+BaseLine         ::= ( RawMaterialName | Identifier ) ':' Expression ( 'from' Identifier )?
+FormulaLine      ::= ( RawMaterialName | Identifier ) ':' Expression
+BindDecl         ::= 'bind' Identifier '=' ( RawMaterialName | Identifier ) ( '@' Percentage )?
+LimitDecl        ::= 'limit' ( RawMaterialName | Identifier | 'ratio' Identifier ':' Identifier ) ConstraintOperator Expression
+
+ConstraintOperator ::= '<=' | '>=' | '=='
+Weight           ::= Number ( 'g' | 'kg' )
+Percentage       ::= Number '%'
+Expression       ::= Term ( ( '+' | '-' ) Term )*
+Term             ::= Factor ( ( '*' | '/' ) Factor )*
+Factor           ::= Number | Identifier | '(' Expression ')' | RandomCall
+RandomCall       ::= 'random' '(' Number ',' Number ')' | 'random' '(' Percentage ',' Percentage ')'
 \end{lstlisting}
-
-\subsection{Phase 3: Solvent Consolidation}
-Active scent weights are calculated, and carrier solvents (e.g. DPG, Ethanol) are separated and accumulated under their respective solvent categories.
-
-\subsection{Phase 4: safety limit Audits}
-Limits are audited against the consolidated active component weights. If the total active component weight exceeds the threshold, a warning is printed to the compiler logs.
 
 \end{document}
