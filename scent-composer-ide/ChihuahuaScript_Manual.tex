@@ -1,0 +1,357 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{geometry}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{tikz}
+
+\geometry{margin=1in}
+
+\definecolor{codegray}{rgb}{0.96,0.96,0.98}
+\definecolor{copper}{rgb}{0.72,0.45,0.20}
+\definecolor{gold}{rgb}{0.83,0.68,0.21}
+\definecolor{darkblue}{rgb}{0.0,0.0,0.5}
+
+\lstdefinelanguage{ChihuahuaScript}{
+  morekeywords={const, base, formula, concept, bind, limit, ratio, relation, import, target, default, strength, from},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morecomment=[s]{/**}{*/},
+  morestring=[b]",
+  morestring=[b]'
+}
+
+\lstset{
+  language=ChihuahuaScript,
+  backgroundcolor=\color{codegray},
+  basicstyle=\small\ttfamily,
+  keywordstyle=\color{copper}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{darkblue},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  stepnumber=1,
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{lightgray},
+  tabsize=2,
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false
+}
+
+\title{\textbf{ChihuahuaScript: The Complete Reference Manual} \\ \large Algorithmic Compounding \& Formulation Architecture}
+\author{ScentComposer IDE Compiler Team}
+\date{July 2026}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\newpage
+
+\section{Introduction \& Core Philosophy}
+
+Perfumery has traditionally been documented in flat spreadsheets as list ratios of ingredients. While simple, these static compounding sheets fail to represent structural dependencies, design parameters, and safety limits. A change in one raw material's concentration often requires a manual cascade of recalculations.
+
+\textbf{ChihuahuaScript} is a domain-specific programming language designed to model fragrance structures as dynamic, self-documenting, and dilution-aware systems. 
+
+The language is built upon five foundational principles:
+\begin{enumerate}
+    \item \textbf{Self-Documentation}: Olfactory intent (vibe description, structural roles) is embedded directly alongside code blocks using compiler-parsed JSDoc-style comments.
+    \item \textbf{Dynamic Proportionality}: Ingredient amounts can be declared as algebraic expressions referencing other materials or global constants, scaling automatically on compile.
+    \item \textbf{Encapsulation}: Complex accords are written as reusable \texttt{base} blocks that can be nested to form hierarchical olfactory dependency trees.
+    \item \textbf{Concept Abstraction}: Designers declare placeholders (\texttt{concept}) representing general notes, delaying concrete material assignments until compounding runtime.
+    \item \textbf{Weight-Only Compounding}: To ensure physical reproducibility and scientific compliance, all quantities are strictly tracked as mass weights. Volumetric descriptors (e.g. milliliters, drops) are rejected by the compiler.
+\end{enumerate}
+
+All formulation examples in this manual utilize materials sourced from the database and align with standard names.
+
+---
+
+\section{Core Language Syntax \& Structure}
+
+A ChihuahuaScript source file consists of four primary structural blocks: constants, concepts, bases, and formulas.
+
+\subsection{Global Constants}
+Constants are declared using the \texttt{const} keyword and are used to establish proportion ratios, concentration targets, or regulatory limits globally.
+\begin{lstlisting}
+const RoseToCitrusRatio = 0.35;
+const MaxOakmossLimit = 0.15%;
+\end{lstlisting}
+
+\subsection{Concept Blocks}
+Concepts act as abstract interface placeholders for notes. They specify a fallback material and an optional odor strength factor.
+\begin{lstlisting}
+concept WoodNote {
+  default: Sandalwood Essential Oil from PerfumersWorld
+  strength: 100%
+}
+\end{lstlisting}
+
+\subsection{Base Blocks}
+Bases are reusable accords or building blocks. They contain raw materials, sub-bases, safety limits, and structural relationships, but do not declare a physical target weight.
+\begin{lstlisting}
+base VelvetRose {
+  Rose de Mai Absolute from PerfumersWorld : 75
+  Phenyl Ethyl Alcohol (PEA) from PerfumersWorld : 25
+}
+\end{lstlisting}
+
+\subsection{Formula Blocks}
+Formulas represent the final product. A formula unrolls all nested bases and concepts, scales them to meet a physical \texttt{target} weight, evaluates safety compliance limits, and outputs the final physical compounding sheet.
+\begin{lstlisting}
+formula ColoniaRosada {
+  target: 10g
+  VelvetRose : 100
+}
+\end{lstlisting}
+
+---
+
+\section{Central Progression Case Study: Colonia Rosada}
+
+To illustrate the features of ChihuahuaScript, we will build a classic citrus-rose-wood cologne named \textbf{Colonia Rosada}. We will progressively expand this formula's code to leverage the compiler's advanced features.
+
+\subsection{Step 1: The Linear Formula}
+We start with a flat, linear formulation. The amounts are declared in simple parts (relative weights). The compiler unrolls these parts to sum to the specified target weight of $10\text{g}$.
+
+\begin{lstlisting}
+/**
+ * Colonia Rosada - Step 1
+ * A simple citrus-rose cologne with a sandalwood base.
+ */
+formula ColoniaRosada {
+  target: 10g
+  
+  // Top notes
+  Bergamot Essential Oil from PerfumersWorld : 60
+  Lemon Essential Oil from PerfumersWorld : 20
+  
+  // Heart notes
+  Rose de Mai Absolute from PerfumersWorld : 15
+  
+  // Base notes
+  Sandalwood Essential Oil from PerfumersWorld : 5
+}
+\end{lstlisting}
+
+Upon compilation, the total parts sum to $100$ ($60 + 20 + 15 + 5$). The physical weights scale as:
+\begin{align*}
+  \text{Bergamot} &= \frac{60}{100} \times 10\text{g} = 6.00\text{g} \\
+  \text{Lemon} &= \frac{20}{100} \times 10\text{g} = 2.00\text{g} \\
+  \text{Rose} &= \frac{15}{100} \times 10\text{g} = 1.50\text{g} \\
+  \text{Sandalwood} &= \frac{5}{100} \times 10\text{g} = 0.50\text{g}
+\end{align*}
+
+\subsection{Step 2: Introducing Global Constants}
+To adjust the citrus balance or rose proportions easily, we declare global constants. ChihuahuaScript supports algebraic calculations using constants.
+
+\begin{lstlisting}
+const CitrusTotal = 80;
+const RoseRatio = 0.75; // 75% of the heart/base remainder
+
+formula ColoniaRosada {
+  target: 10g
+  
+  // Top notes scale relative to CitrusTotal
+  Bergamot Essential Oil from PerfumersWorld : CitrusTotal * 0.75
+  Lemon Essential Oil from PerfumersWorld : CitrusTotal * 0.25
+  
+  // Heart notes scale relative to RoseRatio
+  Rose de Mai Absolute from PerfumersWorld : (100 - CitrusTotal) * RoseRatio
+  
+  // Base notes take the rest
+  Sandalwood Essential Oil from PerfumersWorld : (100 - CitrusTotal) * (1 - RoseRatio)
+}
+\end{lstlisting}
+
+If we change \texttt{CitrusTotal} to $70$, the top and heart ratios recalculate automatically without modifying the lines.
+
+\subsection{Step 3: Extracting Reusable Bases}
+To reuse the citrus and rose accords in other projects, we encapsulate them into separate \texttt{base} blocks. The main formula now references these bases.
+
+\begin{lstlisting}
+base FreshCitrus {
+  Bergamot Essential Oil from PerfumersWorld : 75
+  Lemon Essential Oil from PerfumersWorld : 25
+}
+
+base VelvetRose {
+  Rose de Mai Absolute from PerfumersWorld : 80
+  Phenyl Ethyl Alcohol (PEA) from PerfumersWorld : 20
+}
+
+formula ColoniaRosada {
+  target: 10g
+  
+  FreshCitrus : 80
+  VelvetRose : 15
+  Sandalwood Essential Oil from PerfumersWorld : 5
+}
+\end{lstlisting}
+
+\subsection{Step 4: Abstracting wood Notes with Concepts}
+We want the wood note in our base to remain abstract so that a perfumer can bind different materials (e.g., Sandalwood Essential Oil, Patchouli, or Cedarwood) depending on the variant. We declare a \texttt{concept} and place it in the formula.
+
+\begin{lstlisting}
+concept WoodNote {
+  default: Sandalwood Essential Oil from PerfumersWorld
+  strength: 100%
+}
+
+base FreshCitrus {
+  Bergamot Essential Oil from PerfumersWorld : 75
+  Lemon Essential Oil from PerfumersWorld : 25
+}
+
+base VelvetRose {
+  Rose de Mai Absolute from PerfumersWorld : 80
+  Phenyl Ethyl Alcohol (PEA) from PerfumersWorld : 20
+}
+
+formula ColoniaRosada {
+  target: 10g
+  
+  FreshCitrus : 80
+  VelvetRose : 15
+  WoodNote : 5
+}
+\end{lstlisting}
+Because we did not write a bind rule in the formula, the compiler automatically falls back to unrolling the \texttt{WoodNote} concept using its default material: \texttt{Sandalwood Essential Oil from PerfumersWorld}.
+
+\subsection{Step 5: Dynamic Concept Bindings \& Strength Scaling}
+Now we bind the concept to a specific material and override its odor strength to $150\%$. The compiler divides the physical weight allocated to the note by $1.5$ to account for its higher olfactory strength, scaling down the actual weight while maintaining the relative olfactory impact.
+
+\begin{lstlisting}
+concept WoodNote {
+  default: Sandalwood Essential Oil from PerfumersWorld
+  strength: 100%
+}
+
+base FreshCitrus {
+  Bergamot Essential Oil from PerfumersWorld : 75
+  Lemon Essential Oil from PerfumersWorld : 25
+}
+
+base VelvetRose {
+  Rose de Mai Absolute from PerfumersWorld : 80
+  Phenyl Ethyl Alcohol (PEA) from PerfumersWorld : 20
+}
+
+formula ColoniaRosada {
+  target: 10g
+  
+  // Bind WoodNote to Sandalwood Essential Oil at 150% strength
+  bind WoodNote = Sandalwood Essential Oil from PerfumersWorld @ 150%
+  
+  FreshCitrus : 80
+  VelvetRose : 15
+  WoodNote : 5
+}
+\end{lstlisting}
+
+\subsection{Step 6: Dilutions \& Active Solvent Carrier Tracking}
+Pure Rose de Mai Absolute is extremely expensive. We decide to compound using a pre-diluted material from our database: \texttt{Rose de Mai Absolute 10\% in DPG from PerfumersWorld}. The compiler automatically scales the active component and separates the carrier solvent weight.
+
+\begin{lstlisting}
+base VelvetRose {
+  // Use pre-diluted rose
+  Rose de Mai Absolute 10% in DPG from PerfumersWorld : 80
+  Phenyl Ethyl Alcohol (PEA) from PerfumersWorld : 20
+}
+\end{lstlisting}
+
+When unrolling \texttt{VelvetRose} (allocated a physical weight of $1.5\text{g}$), the $1.2\text{g}$ fraction allocated to the Rose dilution resolves as:
+\begin{align*}
+  \text{Active Rose de Mai Absolute Scent Weight} &= 1.2\text{g} \times 0.10 = 0.12\text{g} \\
+  \text{Solvent Carrier Weight (DPG)} &= 1.2\text{g} \times 0.90 = 1.08\text{g}
+\end{align*}
+The compounding sheet lists \texttt{Rose de Mai Absolute 10\% in DPG from PerfumersWorld : 1.20g} so the technician knows what to weigh, but safety limits evaluate the active $0.12\text{g}$ contribution.
+
+\subsection{Step 7: Safety \& Ratio Limits}
+To prevent skin sensitization, we set regulatory safety checks for Rose de Mai Absolute. We also define a ratio limit to ensure our top notes are always in balance.
+
+\begin{lstlisting}
+formula ColoniaRosada {
+  target: 10g
+  
+  bind WoodNote = Sandalwood Essential Oil from PerfumersWorld @ 150%
+  
+  // Safety Limit: Active Rose de Mai Absolute must not exceed 1.5% of total formula weight
+  limit Rose de Mai Absolute from PerfumersWorld <= 1.5%
+  
+  // Structural Ratio Limit: Citrus must be between 4 and 6 times the Rose base weight
+  limit ratio FreshCitrus : VelvetRose <= 5.5
+  
+  FreshCitrus : 80
+  VelvetRose : 15
+  WoodNote : 5
+}
+\end{lstlisting}
+
+\subsection{Step 8: Olfactory Relationships}
+To document the structural roles of our raw materials, we declare relationships using the \texttt{relation} keyword. This constructs the fragrance architecture dependency map.
+
+\begin{lstlisting}
+base FreshCitrus {
+  Bergamot Essential Oil from PerfumersWorld : 75
+  Lemon Essential Oil from PerfumersWorld : 25
+  
+  // Bergamot acts as a modifier to Lemon
+  relation Bergamot Essential Oil from PerfumersWorld -> Lemon Essential Oil from PerfumersWorld : Modifier
+}
+\end{lstlisting}
+
+\subsection{Step 9: Modular Imports}
+Finally, we separate our library into different files. We import our citrus base from an external shared project called \texttt{SummerAccords}.
+
+\begin{lstlisting}
+import { FreshCitrus } from "SummerAccords";
+
+formula ColoniaRosada {
+  target: 10g
+  
+  bind WoodNote = Sandalwood Essential Oil from PerfumersWorld @ 150%
+  
+  limit Rose de Mai Absolute from PerfumersWorld <= 1.5%
+  limit ratio FreshCitrus : VelvetRose <= 5.5
+  
+  FreshCitrus : 80
+  VelvetRose : 15
+  WoodNote : 5
+}
+\end{lstlisting}
+
+---
+
+\section{The Unrolling Mathematics (Compiler Mechanics)}
+
+The compiler resolves the formula block via a 4-phase unrolling pipeline:
+
+\subsection{Phase 1: Local Part Solving}
+Within a single block, the relative weights (parts) are evaluated using a topological solver. All global constants are loaded into the evaluation context. Total parts $T$ is solved to satisfy all percentage coefficients:
+\[ T = \frac{\sum C_i}{1 - \sum P_i} \]
+Where $C_i$ represents constant values, and $P_i$ represents percentage coefficients. The absolute parts for each line are resolved: $V_i = C_i + P_i \times T$.
+
+\subsection{Phase 2: Recursive Unrolling}
+Starting from the main formula with a target weight $W$, the compiler recursively enters nested sub-bases, scaling internal parts to sum to the allocated physical weight.
+\begin{lstlisting}
+Warnings:
+- Recursion Safeguard Limit: If a base refers to itself or loops recursively, the compiler logs a "Recursion limit warning" and halts unrolling at 5 levels or when physical weight drops below 0.001g.
+\end{lstlisting}
+
+\subsection{Phase 3: Solvent Consolidation}
+Active scent weights are calculated, and carrier solvents (e.g. DPG, Ethanol) are separated and accumulated under their respective solvent categories.
+
+\subsection{Phase 4: safety limit Audits}
+Limits are audited against the consolidated active component weights. If the total active component weight exceeds the threshold, a warning is printed to the compiler logs.
+
+\end{document}

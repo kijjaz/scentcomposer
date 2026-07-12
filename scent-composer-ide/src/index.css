@@ -1,0 +1,561 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* Web-app design system variables */
+  --bg-main: #0a0a0c;
+  --bg-panel: rgba(18, 18, 22, 0.7);
+  --bg-panel-hover: rgba(26, 26, 32, 0.85);
+  --bg-input: #121216;
+  --bg-dropdown: #181820;
+  
+  --border-muted: rgba(184, 115, 51, 0.2); /* Muted Copper */
+  --border-active: #b87333;                  /* Copper active */
+  --border-gold: rgba(212, 175, 55, 0.4);    /* Muted Gold */
+  
+  --text-primary: #f4f4f7;
+  --text-secondary: #a0a0b2;
+  --text-muted: #6b6b7d;
+  
+  --color-gold: #d4af37;
+  --color-gold-hover: #ffdf00;
+  --color-copper: #b87333;
+  --color-copper-hover: #e07a5f;
+  --color-error: #ef4444;
+  --color-success: #10b981;
+  
+  /* Glow Effects */
+  --glow-gold: 0 0 15px rgba(212, 175, 55, 0.15);
+  --glow-copper: 0 0 15px rgba(184, 115, 51, 0.15);
+  --glow-button: 0 0 20px rgba(184, 115, 51, 0.3);
+  
+  --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  
+  --border-radius: 8px;
+  --border-radius-sm: 4px;
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s ease;
+
+  /* ChihuahuaScript legacy variables mapped to new theme colors */
+  --bg-panel-solid: #121216;
+  --bg-card: rgba(26, 26, 32, 0.4);
+  --bg-card-hover: rgba(36, 36, 44, 0.7);
+  
+  --gold-primary: var(--color-gold);
+  --gold-secondary: #aa841c;
+  --gold-glow: var(--glow-gold);
+  --gold-glow-strong: 0 0 20px rgba(212, 175, 55, 0.35);
+  
+  --text-main: var(--text-primary);
+  --text-inverse: #0a0a0c;
+  
+  --border-subtle: var(--border-muted);
+  --border-gold-focus: var(--color-gold-hover);
+  
+  --red-accent: var(--color-error);
+  --green-accent: var(--color-success);
+  
+  --transition-smooth: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-main);
+  background-image: 
+    radial-gradient(at 10% 20%, rgba(184, 115, 51, 0.04) 0px, transparent 50%),
+    radial-gradient(at 90% 80%, rgba(212, 175, 55, 0.03) 0px, transparent 50%);
+  color: var(--text-main);
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 100vh;
+  width: 100vw;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom Scrollbars matching web-app (copper style) */
+* {
+  scrollbar-width: auto;
+  scrollbar-color: rgba(184, 115, 51, 0.3) rgba(0, 0, 0, 0.15);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(184, 115, 51, 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-copper);
+}
+
+/* Premium Layout Panels */
+.glass-panel {
+  background: var(--bg-panel);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-muted);
+  border-radius: var(--border-radius);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+}
+
+.gold-border {
+  border: 1px solid var(--border-gold);
+  box-shadow: var(--glow-gold);
+}
+
+.gold-border:focus-within {
+  border-color: var(--border-gold-focus);
+  box-shadow: var(--gold-glow-strong);
+}
+
+/* Buttons */
+button {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.82rem;
+  padding: 5px 12px;
+  border-radius: var(--border-radius-sm);
+  border: 1px solid var(--border-muted);
+  background: var(--bg-card);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  outline: none;
+}
+
+button:focus {
+  outline: none;
+}
+
+button:hover:not(:disabled) {
+  background: var(--bg-panel-hover);
+  border-color: var(--color-copper);
+  color: var(--text-primary);
+  box-shadow: var(--glow-copper);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+button.primary {
+  background: linear-gradient(135deg, var(--color-copper) 0%, #a05020 100%);
+  color: var(--text-primary);
+  border: none;
+  font-weight: 600;
+}
+
+button.primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--color-copper-hover) 0%, var(--color-copper) 100%);
+  color: var(--text-primary);
+  box-shadow: var(--glow-button);
+}
+
+/* Form Inputs */
+input[type="text"],
+input[type="number"],
+select,
+textarea {
+  font-family: var(--font-sans);
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-muted);
+  color: var(--text-primary);
+  padding: 5px 8px;
+  border-radius: var(--border-radius-sm);
+  font-size: 0.82rem;
+  outline: none;
+  transition: var(--transition-smooth);
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--color-gold);
+  box-shadow: var(--glow-gold);
+}
+
+/* App Header & Layout */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border-muted);
+  background: rgba(10, 10, 12, 0.8);
+  backdrop-filter: blur(12px);
+  z-index: 100;
+}
+
+.app-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-logo h1 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  background: linear-gradient(135deg, #ffffff 30%, var(--color-gold) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.app-logo span {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--color-gold);
+  border: 1px solid var(--border-gold);
+  padding: 2px 6px;
+  border-radius: var(--border-radius-sm);
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 290px 1fr 390px;
+  flex: 1;
+  gap: 8px;
+  padding: 8px;
+}
+
+@media (max-width: 1200px) {
+  .workspace-grid {
+    grid-template-columns: 280px 1fr;
+  }
+  .right-panel {
+    display: none; /* Collapsed under small viewport */
+  }
+}
+
+/* Panel Containers */
+.panel-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-header {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panel-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--text-primary);
+  text-transform: uppercase;
+}
+
+.panel-content {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Autocomplete suggestions dropdown styling */
+.autocomplete-container {
+  position: relative;
+}
+
+.autocomplete-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  background: var(--bg-dropdown);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--border-radius-sm);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
+  z-index: 1000;
+  max-height: 250px;
+  overflow-y: auto;
+  margin-top: 4px;
+}
+
+.autocomplete-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: var(--transition-smooth);
+  font-size: 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.autocomplete-item:hover {
+  background: rgba(212, 175, 55, 0.1);
+  color: var(--color-gold);
+}
+
+.autocomplete-type {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+}
+
+.autocomplete-type.base {
+  background: rgba(212, 175, 55, 0.15);
+  color: var(--color-gold);
+  border: 1px solid var(--border-gold);
+}
+
+/* Tabs */
+.tabs-header {
+  display: flex;
+  background: rgba(0, 0, 0, 0.2);
+  border-bottom: 1px solid var(--border-muted);
+  padding: 0 12px;
+}
+
+.tab-btn {
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.tab-btn:hover {
+  color: var(--text-primary);
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+.tab-btn.active {
+  color: var(--color-gold);
+  border-bottom-color: var(--color-gold);
+  font-weight: 600;
+}
+
+/* Warnings banner */
+.warning-banner {
+  background: rgba(239, 68, 68, 0.05);
+  border: 1px dashed var(--color-error);
+  border-radius: var(--border-radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  color: var(--color-error);
+  font-size: 0.85rem;
+}
+
+.warning-item {
+  margin-bottom: 4px;
+  display: flex;
+  gap: 8px;
+}
+
+.warning-item:last-child {
+  margin-bottom: 0;
+}
+
+/* Sidebar dimming for focus enhancement */
+.sidebar-panel {
+  position: relative;
+  opacity: 0.8;
+  transition: opacity 0.2s ease-in-out;
+}
+
+.sidebar-panel:hover {
+  opacity: 1;
+}
+
+/* Panel resizing handles */
+.resize-handle {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 100;
+  background: transparent;
+  transition: background 0.15s ease-in-out;
+}
+
+.resize-handle:hover {
+  background: rgba(184, 115, 51, 0.2);
+}
+
+.resize-handle.active {
+  background: var(--color-copper);
+}
+
+/* Spreadsheet Table style matching web-app data-table */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+table th {
+  background: rgba(184, 115, 51, 0.1);
+  color: var(--color-gold);
+  font-weight: 600;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-muted);
+}
+
+table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(184, 115, 51, 0.1);
+  color: var(--text-primary);
+}
+
+table tr:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* Web-based Visual Basic IDE layout adjustments */
+.vb-menu-bar button {
+  font-size: 0.78rem;
+  padding: 4px 8px;
+  height: 28px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.vb-menu-bar button:hover {
+  background: rgba(255,255,255,0.06);
+  border: none;
+  box-shadow: none;
+}
+
+/* Custom styles for tab headers in center workspace */
+.tabs-header {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.tabs-header .tab-btn {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  font-weight: 500;
+  transition: var(--transition-smooth);
+}
+
+.tabs-header .tab-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255,255,255,0.02);
+}
+
+.tabs-header .tab-btn.active {
+  color: var(--color-gold);
+  border-bottom: 2px solid var(--color-gold);
+  background: rgba(212, 175, 55, 0.04);
+}
+
+/* Animated and glowing connection path classes */
+.connection-path-base {
+  stroke: rgba(212, 175, 55, 0.45);
+  filter: drop-shadow(0 0 3px rgba(212, 175, 55, 0.2));
+  transition: stroke var(--transition-normal), stroke-width var(--transition-normal), filter var(--transition-normal);
+}
+.connection-path-base:hover {
+  stroke: rgba(212, 175, 55, 0.95);
+  stroke-width: 3px;
+  filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.5));
+}
+
+.connection-path-concept {
+  stroke: rgba(155, 81, 224, 0.45);
+  filter: drop-shadow(0 0 3px rgba(155, 81, 224, 0.2));
+  transition: stroke var(--transition-normal), stroke-width var(--transition-normal), filter var(--transition-normal);
+}
+.connection-path-concept:hover {
+  stroke: rgba(155, 81, 224, 0.95);
+  stroke-width: 3px;
+  filter: drop-shadow(0 0 6px rgba(155, 81, 224, 0.5));
+}
+
+.connection-path-bind {
+  stroke: rgba(47, 128, 237, 0.55);
+  filter: drop-shadow(0 0 3px rgba(47, 128, 237, 0.25));
+  transition: stroke var(--transition-normal), stroke-width var(--transition-normal), filter var(--transition-normal);
+}
+.connection-path-bind:hover {
+  stroke: rgba(47, 128, 237, 0.95);
+  stroke-width: 3px;
+  filter: drop-shadow(0 0 6px rgba(47, 128, 237, 0.6));
+}
+
+.connection-anchor-base {
+  fill: rgba(212, 175, 55, 0.8);
+  transition: fill var(--transition-normal), r var(--transition-normal);
+}
+.connection-path-base:hover ~ .connection-anchor-base,
+.connection-anchor-base:hover {
+  fill: #ffdf00;
+  r: 4.5px;
+}
+
+.connection-anchor-concept {
+  fill: rgba(155, 81, 224, 0.8);
+  transition: fill var(--transition-normal), r var(--transition-normal);
+}
+.connection-path-concept:hover ~ .connection-anchor-concept,
+.connection-anchor-concept:hover {
+  fill: #c58cfc;
+  r: 4.5px;
+}
+
+.connection-anchor-bind {
+  fill: rgba(47, 128, 237, 0.8);
+  transition: fill var(--transition-normal), r var(--transition-normal);
+}
+.connection-path-bind:hover ~ .connection-anchor-bind,
+.connection-anchor-bind:hover {
+  fill: #56ccf2;
+  r: 4.5px;
+}
+
+@keyframes connection-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.connection-flow-dash {
+  stroke-dasharray: 6, 6;
+  animation: connection-flow 1.5s linear infinite;
+}
+
+
